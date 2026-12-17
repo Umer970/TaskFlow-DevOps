@@ -133,5 +133,26 @@ docker run --rm \
         failure {
             echo 'TaskFlow CI/CD pipeline failed. Check the console output.'
         }
+        cleanup {
+            echo 'Sending build notification email...'
+
+            emailext(
+                to: '$DEFAULT_RECIPIENTS',
+                subject: "TaskFlow Build #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
+                body: """TaskFlow CI/CD Pipeline Report
+
+        Build Number: ${env.BUILD_NUMBER}
+        Build Status: ${currentBuild.currentResult}
+        Build URL: ${env.BUILD_URL}
+
+        Please find the Selenium test report attached.
+
+        Regards,
+        TaskFlow Jenkins CI/CD
+        """,
+                attachmentsPattern: 'reports/report.xml',
+                mimeType: 'text/plain'
+            )
+        }
     }
 }
