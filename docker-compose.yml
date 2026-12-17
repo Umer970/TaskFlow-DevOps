@@ -33,5 +33,31 @@ services:
       db:
         condition: service_healthy
 
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  selenium:
+    build:
+      context: ./tests
+
+    profiles:
+      - test
+
+    environment:
+      BASE_URL: http://app:8000
+      HOME: /tmp
+
+    user: "${TEST_UID:-1000}:${TEST_GID:-1000}"
+
+    volumes:
+      - ./reports:/reports
+
+    depends_on:
+      app:
+        condition: service_healthy
+
 volumes:
   postgres_data:
